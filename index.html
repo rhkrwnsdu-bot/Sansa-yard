@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e7ece3">
+<title>절 마당 산책</title>
+<style>
+  :root{
+    --display:"Hahmlet","Jua",Georgia,serif;
+    --body:"Pretendard","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif;
+
+    --sky1:#b9d3e6; --sky2:#e4eade; --sky3:#f7f0dd;
+    --mtn1:#c6cecc; --mtn2:#a9b7b6; --mtn3:#8b9a9c;
+    --ground:#cbc2a9; --ground2:#cbc2a9;
+    --stone:#bbb5a5; --stone2:#a8a291;
+    --wood:#a34c34; --wood2:#7d3a29;
+    --plaster:#e5dcc8;
+    --roof:#4b5158; --roof2:#383d43;
+    --bronze:#8d6b3c;
+    --water:#83a8a2;
+    --pine:#4d6b4f;
+    --bark:#5e4a39;
+    --paper:#f8f2e0;
+    --glow:#ffd79a;
+    --sun:#fff8e6;
+    --chip:rgba(255,253,246,.84);
+    --chipink:#3b3227;
+    --line:rgba(120,100,70,.22);
+    --shadow:0 8px 24px rgba(60,45,25,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --sky1:#080e18; --sky2:#142033; --sky3:#2b3a4d;
+      --mtn1:#26313e; --mtn2:#1b2531; --mtn3:#121a23;
+      --ground:#3c3c37; --ground2:#353530;
+      --stone:#4b4b46; --stone2:#3f3f3a;
+      --wood:#5c3125; --wood2:#42241b;
+      --plaster:#4c4941;
+      --roof:#23272c; --roof2:#191d21;
+      --bronze:#6b5430;
+      --water:#1a2b30;
+      --pine:#1f3328;
+      --bark:#2b241d;
+      --paper:#6a6355;
+      --glow:#ffb867;
+      --sun:#e9eef7;
+      --chip:rgba(16,20,26,.76);
+      --chipink:#ece5d6;
+      --line:rgba(220,210,190,.16);
+      --shadow:0 8px 24px rgba(0,0,0,.4);
+    }
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--sky2);
+    font-family:var(--body);color:var(--chipink)}
+  #app{position:fixed;inset:0;overflow:hidden;
+    background:linear-gradient(180deg,var(--sky2) 0%,var(--sky3) 46%,var(--ground2) 47%,var(--ground2) 100%)}
+
+  /* ---------- 3D stage ---------- */
+  #stage{position:absolute;inset:0;perspective:560px;perspective-origin:50% 50%;
+    overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+  #stage.drag{cursor:grabbing}
+  #world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+  .obj{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+
+  .f{position:absolute;left:50%;top:50%;
+    background-color:var(--mat,#999);
+    background-image:var(--tex,none);
+    background-size:var(--texsize,auto);
+    background-repeat:repeat}
+  .s-front{box-shadow:inset 0 0 0 999px rgba(0,0,0,0)}
+  .s-left{box-shadow:inset 0 0 0 999px rgba(30,20,10,.14)}
+  .s-right{box-shadow:inset 0 0 0 999px rgba(30,20,10,.22)}
+  .s-back{box-shadow:inset 0 0 0 999px rgba(30,20,10,.10)}
+  .s-top{box-shadow:inset 0 0 0 999px rgba(255,255,255,.12)}
+  .s-ground{box-shadow:none}
+  .s-x{box-shadow:inset 0 0 0 999px rgba(30,20,10,.16)}
+
+  /* ---------- materials ---------- */
+  .m-ground{--mat:var(--ground);
+    --tex:radial-gradient(circle,rgba(90,70,40,.10) 1px,transparent 1.6px);
+    --texsize:9px 9px}
+  .m-ground2{--mat:var(--ground2);
+    --tex:radial-gradient(circle,rgba(90,70,40,.08) 1px,transparent 1.6px);
+    --texsize:11px 11px}
+  .m-stone{--mat:var(--stone);
+    --tex:repeating-linear-gradient(0deg,rgba(0,0,0,.055) 0 1px,transparent 1px 24px);
+    --texsize:auto 26px}
+  .m-wood{--mat:var(--wood);
+    --tex:repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 2px,rgba(255,255,255,.05) 2px 4px,transparent 4px 12px);
+    --texsize:12px 100%}
+  .m-wood2{--mat:var(--wood2);
+    --tex:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 14px);
+    --texsize:100% 14px}
+  .m-plaster{--mat:var(--plaster);
+    --tex:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,0) 40%);
+    --texsize:100% 100%}
+  .m-roof{--mat:var(--roof);
+    --tex:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 4px,rgba(255,255,255,.06) 4px 7px,transparent 7px 14px);
+    --texsize:14px 100%}
+  .m-roof2{--mat:var(--roof2)}
+  .m-bronze{--mat:var(--bronze);
+    --tex:linear-gradient(90deg,rgba(0,0,0,.30),rgba(255,255,255,.18) 42%,rgba(0,0,0,.32));
+    --texsize:100% 100%}
+  .m-water{--mat:var(--water);
+    --tex:repeating-radial-gradient(circle at 40% 40%,rgba(255,255,255,.07) 0 6px,transparent 6px 30px);
+    --texsize:100% 100%}
+  .m-pine{--mat:var(--pine);
+    --tex:radial-gradient(circle at 38% 28%,rgba(255,255,255,.14),rgba(0,0,0,0) 62%),
+          linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.28));
+    --texsize:100% 100%}
+  .m-bark{--mat:var(--bark)}
+  .m-door{--mat:var(--paper);
+    --tex:repeating-linear-gradient(0deg,rgba(90,60,30,.35) 0 2px,transparent 2px 12px),
+          repeating-linear-gradient(90deg,rgba(90,60,30,.30) 0 2px,transparent 2px 12px);
+    --texsize:12px 12px}
+  .m-lattice{--mat:var(--paper);
+    --tex:repeating-linear-gradient(0deg,rgba(90,60,30,.32) 0 2px,transparent 2px 10px),
+          repeating-linear-gradient(90deg,rgba(90,60,30,.28) 0 2px,transparent 2px 10px);
+    --texsize:10px 10px}
+  .m-lantern{--mat:var(--glow);
+    --tex:linear-gradient(180deg,rgba(255,255,255,.55),rgba(160,90,20,.25));
+    --texsize:100% 100%;
+    box-shadow:0 0 20px 4px color-mix(in srgb,var(--glow) 50%,transparent)}
+  .m-board{--mat:#2f2a24}
+
+  /* ---------- sky ---------- */
+  .sky-panel{position:absolute;left:50%;top:50%;width:2000px;height:1800px;
+    margin-left:-1000px;margin-top:-900px;overflow:hidden;
+    background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 52%,var(--sky3) 100%)}
+  .ridge{position:absolute;left:0;bottom:0;width:100%}
+  .sun{position:absolute;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,var(--sun) 0 26%,transparent 68%);opacity:.85}
+
+  /* ---------- HUD ---------- */
+  #brand{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top));
+    text-align:center;pointer-events:none;
+    font-family:var(--display);font-size:14px;letter-spacing:.34em;
+    color:var(--chipink);opacity:.62;text-shadow:0 1px 6px rgba(255,255,255,.25)}
+  @media (prefers-color-scheme: dark){#brand{text-shadow:0 1px 8px rgba(0,0,0,.6)}}
+
+  .place{position:absolute;left:50%;top:calc(46px + env(safe-area-inset-top));
+    transform:translate(-50%,-6px);width:max-content;max-width:min(80vw,420px);
+    padding:9px 18px 11px;border-radius:16px;text-align:center;
+    background:var(--chip);border:1px solid var(--line);box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    opacity:0;transition:opacity .4s ease,transform .4s ease;pointer-events:none}
+  .place.on{opacity:1;transform:translate(-50%,0)}
+  .place b{display:block;font-family:var(--display);font-size:17px;letter-spacing:.16em;font-weight:400}
+  .place span{display:block;margin-top:4px;font-size:11.5px;line-height:1.4;opacity:.7}
+
+  #hint{position:absolute;left:50%;top:calc(46px + env(safe-area-inset-top));
+    transform:translate(-50%,-6px);width:max-content;max-width:88vw;
+    padding:9px 16px;border-radius:999px;
+    background:var(--chip);border:1px solid var(--line);box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    font-size:12.5px;letter-spacing:.01em;white-space:nowrap;
+    opacity:0;transition:opacity .9s ease,transform .9s ease;pointer-events:none}
+  #hint.on{opacity:1;transform:translate(-50%,0)}
+
+  .act{position:absolute;right:calc(16px + env(safe-area-inset-right));
+    bottom:calc(30px + env(safe-area-inset-bottom));
+    min-width:86px;height:56px;padding:0 22px;border-radius:999px;
+    border:1px solid var(--line);background:var(--chip);color:var(--chipink);
+    font-family:var(--display);font-size:15px;letter-spacing:.14em;
+    box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    opacity:0;transform:translateY(8px);pointer-events:none;
+    transition:opacity .3s ease,transform .3s ease}
+  .act.on{opacity:1;transform:translateY(0);pointer-events:auto}
+  .act:active{transform:translateY(1px) scale(.98)}
+
+  #pad{position:absolute;left:calc(14px + env(safe-area-inset-left));
+    bottom:calc(26px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);
+    gap:5px;opacity:.94}
+  #pad button{border-radius:14px;border:1px solid var(--line);background:var(--chip);
+    color:var(--chipink);font-size:13px;line-height:1;padding:0;
+    box-shadow:0 4px 14px rgba(60,45,25,.12)}
+  #pad button:active{transform:scale(.94);background:var(--glow);color:#3b2a12}
+  #pad .u{grid-area:1/2} #pad .l{grid-area:2/1}
+  #pad .c{grid-area:2/2;border:0;background:transparent;box-shadow:none;pointer-events:none;
+    display:grid;place-items:center;font-size:9px;letter-spacing:.1em;opacity:.5}
+  #pad .r{grid-area:2/3} #pad .d{grid-area:3/2}
+
+  #vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 78% at 50% 46%,transparent 42%,rgba(30,20,10,.20) 100%)}
+  @media (prefers-color-scheme: dark){#vig{background:radial-gradient(120% 78% at 50% 46%,transparent 46%,rgba(0,0,0,.42) 100%)}}
+
+  /* wide screens */
+  @media (min-aspect-ratio: 1/1){
+    #stage{perspective:960px}
+    #pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}
+    #brand{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><div id="world"></div></div>
+  <div id="vig"></div>
+  <div id="brand">절 마당 산책</div>
+  <div id="hint">끌어서 둘러보고, 바닥을 눌러 걸어가세요</div>
+  <div class="place" id="place"><b id="placeName"></b><span id="placeHint"></span></div>
+  <button class="act" id="act" type="button"></button>
+  <div id="pad">
+    <button class="u" data-dir="f" aria-label="앞으로">▲</button>
+    <button class="l" data-dir="l" aria-label="왼쪽">◀</button>
+    <div class="c">걷기</div>
+    <button class="r" data-dir="r" aria-label="오른쪽">▶</button>
+    <button class="d" data-dir="b" aria-label="뒤로">▼</button>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+
+  var stageEl = document.getElementById('stage');
+  var worldEl = document.getElementById('world');
+  var placeEl = document.getElementById('place');
+  var placeNameEl = document.getElementById('placeName');
+  var placeHintEl = document.getElementById('placeHint');
+  var actEl = document.getElementById('act');
+  var hintEl = document.getElementById('hint');
+
+  var EYE = 86;            // 눈높이
+  var SPEED = 145;         // 걷는 속도 px/s
+  var D = 560;             // 원근 거리 (CSS에서 읽어 옴)
+  var RADIUS = 26;         // 몸 반지름
+
+  /* =========================================================
+     카메라 상태
+     ========================================================= */
+  var cam = { x: 0, z: 400, yaw: 0, pitch: -0.06, bob: 0, phase: 0, roll: 0 };
+
+  var BOUND = { x0: -555, x1: 555, z0: -545, z1: 650 };
+  var BLOCK = [
+    { x0: -250, x1: 250, z0: -640, z1: -236 },   // 법당과 계단
+    { x0: -590, x1: -270, z0: -320, z1: 0 },     // 종루
+    { x0: 228, x1: 556, z0: -250, z1: 8 },       // 연못
+    { x0: -148, x1: -94, z0: 672, z1: 730 },     // 일주문 기둥
+    { x0: 94, x1: 148, z0: 672, z1: 730 }
+  ];
+
+  /* =========================================================
+     장면 만들기
+     ========================================================= */
+  var W = worldEl;
+
+  function div(cls){ var d = document.createElement('div'); if(cls) d.className = cls; return d; }
+
+  function face(w, h, tf, mat, shade){
+    var d = div('f ' + (mat || '') + ' ' + (shade || ''));
+    d.style.width = w + 'px';
+    d.style.height = h + 'px';
+    d.style.marginLeft = (-w / 2) + 'px';
+    d.style.marginTop = (-h / 2) + 'px';
+    d.style.transform = tf;
+    return d;
+  }
+
+  function anchor(parent, x, y, z){
+    var d = div('obj');
+    d.style.transform = 'translate3d(' + x + 'px,' + y + 'px,' + z + 'px)';
+    (parent || W).appendChild(d);
+    return d;
+  }
+
+  // yb = 상자 아랫면의 높이(지면 0, 위가 음수)
+  function box(parent, x, yb, z, w, h, d, mat, skip){
+    skip = skip || '';
+    var a = anchor(parent, x, yb - h / 2, z);
+    if (skip.indexOf('f') < 0) a.appendChild(face(w, h, 'translateZ(' + (d/2) + 'px)', mat, 's-front'));
+    if (skip.indexOf('b') < 0) a.appendChild(face(w, h, 'rotateY(180deg) translateZ(' + (d/2) + 'px)', mat, 's-back'));
+    if (skip.indexOf('l') < 0) a.appendChild(face(d, h, 'rotateY(-90deg) translateZ(' + (w/2) + 'px)', mat, 's-left'));
+    if (skip.indexOf('r') < 0) a.appendChild(face(d, h, 'rotateY(90deg) translateZ(' + (w/2) + 'px)', mat, 's-right'));
+    if (skip.indexOf('t') < 0) a.appendChild(face(w, d, 'translateY(' + (-h/2) + 'px) rotateX(90deg)', mat, 's-top'));
+    return a;
+  }
+
+  function tri(w, h, tf, mat, shade){
+    var d = face(w, h, tf, mat, shade);
+    d.style.clipPath = 'polygon(50% 0,100% 100%,0 100%)';
+    d.style.webkitClipPath = 'polygon(50% 0,100% 100%,0 100%)';
+    return d;
+  }
+
+  // 마당 지붕: 용마루에서 처마로 내려오는 두 면 + 박공 삼각형 + 용마루
+  function roof(parent, x, yeave, z, w, d, rise, mat){
+    var ov = Math.round(w * 0.15) + 22;
+    var ew = w + ov * 2, ed = d + ov * 2;
+    var L = Math.sqrt(rise * rise + (ed/2) * (ed/2));
+    var th = Math.atan2(ed / 2, rise);
+    var a = anchor(parent, x, yeave, z);
+
+    a.appendChild(face(ew, L, 'translate3d(0,' + (-rise/2) + 'px,' + (ed/4) + 'px) rotateX(' + th + 'rad)', mat, 's-front'));
+    a.appendChild(face(ew, L, 'translate3d(0,' + (-rise/2) + 'px,' + (-ed/4) + 'px) rotateX(' + (-th) + 'rad)', mat, 's-back'));
+    a.appendChild(tri(ed, rise, 'translate3d(' + (-w/2) + 'px,' + (-rise/2) + 'px,0) rotateY(-90deg)', 'm-roof2', 's-x'));
+    a.appendChild(tri(ed, rise, 'translate3d(' + (w/2) + 'px,' + (-rise/2) + 'px,0) rotateY(90deg)', 'm-roof2', 's-x'));
+    // 처마 끝 먹선
+    box(a, 0, -6, ed/2 - 5, ew, 12, 12, 'm-roof2', 'bt');
+    box(a, 0, -6, -(ed/2 - 5), ew, 12, 12, 'm-roof2', 'bt');
+    // 용마루
+    box(a, 0, -rise - 4, 0, w + ov * 0.8, 14, 16, 'm-roof2', 'b');
+    return a;
+  }
+
+  /* ---------------- 하늘과 먼 산 ---------------- */
+  (function sky(){
+    var R = 1720;
+    for (var i = 0; i < 6; i++){
+      var a = i * Math.PI / 3;
+      var p = div('sky-panel');
+      p.style.transform = 'translate3d(' + (-R * Math.sin(a)) + 'px,' + (-900) + 'px,' + (-R * Math.cos(a)) + 'px) rotateY(' + a + 'rad)';
+
+      var far = div('ridge');
+      far.style.height = '42%';
+      far.style.background = 'var(--mtn1)';
+      far.style.clipPath = ridge(i, 44, 13);
+      p.appendChild(far);
+
+      var near = div('ridge');
+      near.style.height = '27%';
+      near.style.background = 'var(--mtn2)';
+      near.style.clipPath = ridge(i, 46, 10);
+      p.appendChild(near);
+
+      if (i === 0){
+        var s = div('sun');
+        s.style.right = '20%';
+        s.style.top = '14%';
+        p.appendChild(s);
+      }
+      W.appendChild(p);
+    }
+    function ridge(i, h0, amp){
+      var pts = [];
+      for (var k = 0; k <= 20; k++){
+        var ang = (i + k / 20) * Math.PI / 3;
+        var y = h0 + amp * Math.sin(ang * 2.7 + 0.6) + amp * 0.55 * Math.sin(ang * 5.3 + 2.2) + amp * 0.28 * Math.sin(ang * 9.1 + 4.0);
+        pts.push((k / 20 * 100).toFixed(2) + '% ' + y.toFixed(2) + '%');
+      }
+      return 'polygon(' + pts.join(',') + ',100% 100%,0% 100%)';
+    }
+  })();
+
+  /* ---------------- 바닥 ---------------- */
+  (function ground(){
+    var TILE = 640, N = 6;
+    for (var i = 0; i < N; i++){
+      for (var j = 0; j < N; j++){
+        var x = (i - (N - 1) / 2) * TILE;
+        var z = (j - (N - 1) / 2) * TILE;
+        W.appendChild(face(TILE + 2, TILE + 2,
+          'translate3d(' + x + 'px,0,' + z + 'px) rotateX(90deg)',
+          ((i + j) % 2 ? 'm-ground2' : 'm-ground'), 's-ground'));
+      }
+    }
+  })();
+
+  /* ---------------- 담장 ---------------- */
+  (function walls(){
+    run(-620, -600, -620, 720);
+    run(620, -600, 620, 720);
+    run(-620, -600, 620, -600);
+    run(-620, 720, -148, 720);
+    run(148, 720, 620, 720);
+
+    function run(x1, z1, x2, z2){
+      var len = Math.hypot(x2 - x1, z2 - z1);
+      var n = Math.max(1, Math.round(len / 460));
+      var dx = (x2 - x1) / n, dz = (z2 - z1) / n;
+      var horiz = Math.abs(dx) > Math.abs(dz);
+      for (var i = 0; i < n; i++){
+        var cx = x1 + dx * (i + 0.5), cz = z1 + dz * (i + 0.5);
+        var w = horiz ? Math.abs(dx) + 8 : 26;
+        var d = horiz ? 26 : Math.abs(dz) + 8;
+        box(W, cx, 0, cz, w, 100, d, 'm-plaster', 'b');
+        box(W, cx, -100, cz, w + 14, 16, d + 14, 'm-roof', 'tb');
+        box(W, cx, 0, cz, w + 20, 10, d + 20, 'm-stone', 'tb');
+      }
+    }
+  })();
+
+  /* ---------------- 법당 ---------------- */
+  (function hall(){
+    var Z = -470;
+    box(W, 0, 0, Z, 480, 24, 340, 'm-stone', 'b');          // 기단
+    box(W, 0, 0, -292, 220, 24, 24, 'm-stone');             // 계단
+    box(W, 0, 0, -270, 220, 16, 24, 'm-stone');
+    box(W, 0, 0, -248, 220, 8, 24, 'm-stone');
+    box(W, 0, -24, Z, 420, 168, 260, 'm-plaster', 'b');      // 벽체
+
+    var px = [-210, -105, 0, 105, 210];
+    for (var i = 0; i < px.length; i++){
+      box(W, px[i], -24, -336, 26, 168, 26, 'm-wood', 'tb');  // 기둥
+    }
+    // 문짝과 창호
+    box(W, -47, -24, -338, 90, 132, 4, 'm-door', 'tblr');
+    box(W, 47, -24, -338, 90, 132, 4, 'm-door', 'tblr');
+    box(W, -157, -24, -338, 78, 118, 3, 'm-lattice', 'tblr');
+    box(W, 157, -24, -338, 78, 118, 3, 'm-lattice', 'tblr');
+    box(W, 0, -24, -339, 200, 10, 3, 'm-wood2', 'tblr');     // 문 위 인방
+    box(W, 0, -156, -338, 220, 14, 6, 'm-board', 'tblr');    // 현판 자리
+
+    // 처마 밑 연등
+    var lx = [-144, -72, 0, 72, 144];
+    for (var j = 0; j < lx.length; j++){
+      box(W, lx[j], -214, -281, 24, 32, 24, 'm-lantern', 't');
+    }
+    roof(W, 0, -192, Z, 420, 260, 145, 'm-roof');
+  })();
+
+  /* ---------------- 종루 ---------------- */
+  (function bell(){
+    var X = -430, Z = -160;
+    box(W, X, 0, Z, 300, 20, 300, 'm-stone', 'b');
+    var c = [-110, 110];
+    for (var i = 0; i < 2; i++){
+      for (var j = 0; j < 2; j++){
+        box(W, X + c[i], -20, Z + c[j], 28, 168, 28, 'm-wood', 'tb');
+      }
+    }
+    // 머리 부분 가로 들보
+    box(W, X, -188, Z + 110, 292, 18, 22, 'm-wood2', 'tb');
+    box(W, X, -188, Z - 110, 292, 18, 22, 'm-wood2', 'tb');
+    box(W, X - 110, -188, Z, 22, 18, 292, 'm-wood2', 'tb');
+    box(W, X + 110, -188, Z, 22, 18, 292, 'm-wood2', 'tb');
+    box(W, X, -196, Z, 150, 10, 12, 'm-wood2');             // 종 거는 보
+    roof(W, X, -206, Z, 290, 290, 116, 'm-roof');
+
+    // 종 (십자로 세운 두 판)
+    var bellPath = 'polygon(40% 0,60% 0,66% 14%,80% 54%,96% 88%,100% 100%,0 100%,4% 88%,20% 54%,34% 14%)';
+    var b1 = face(74, 86, 'translate3d(' + X + 'px,-154px,' + Z + 'px)', 'm-bronze', 's-front');
+    var b2 = face(74, 86, 'translate3d(' + X + 'px,-154px,' + Z + 'px) rotateY(90deg)', 'm-bronze', 's-front');
+    b1.style.clipPath = bellPath; b2.style.clipPath = bellPath;
+    W.appendChild(b1); W.appendChild(b2);
+    box(W, X, -198, Z, 10, 14, 10, 'm-bronze', 'tb');
+  })();
+
+  /* ---------------- 일주문 ---------------- */
+  (function gate(){
+    var Z = 700;
+    box(W, -120, 0, Z, 54, 26, 54, 'm-stone', 't');
+    box(W, 120, 0, Z, 54, 26, 54, 'm-stone', 't');
+    box(W, -120, -26, Z, 34, 186, 34, 'm-wood', 'tb');
+    box(W, 120, -26, Z, 34, 186, 34, 'm-wood', 'tb');
+    box(W, 0, -212, Z, 320, 30, 30, 'm-wood2', 'tb');
+    box(W, 0, -238, Z, 356, 14, 40, 'm-roof2', 'tb');
+    roof(W, 0, -250, Z, 330, 130, 84, 'm-roof');
+
+    // 현판 (양쪽)
+    var b = face(160, 48, 'translate3d(0px,-162px,' + (Z - 24) + 'px) rotateY(180deg)', 'm-board', 's-front');
+    b.className += ' plate';
+    b.textContent = '절 마당';
+    b.style.display = 'flex';
+    b.style.alignItems = 'center';
+    b.style.justifyContent = 'center';
+    b.style.fontFamily = 'var(--display)';
+    b.style.fontSize = '23px';
+    b.style.letterSpacing = '.28em';
+    b.style.color = '#d9c08a';
+    W.appendChild(b);
+
+    var b2 = b.cloneNode(true);
+    b2.style.transform = 'translate3d(0px,-162px,' + (Z + 24) + 'px)';
+    W.appendChild(b2);
+  })();
+
+  /* ---------------- 나무 ---------------- */
+  var PINE = 'polygon(50% 0,62% 11%,84% 15%,79% 29%,95% 34%,85% 48%,100% 55%,82% 66%,92% 80%,62% 83%,50% 100%,38% 83%,8% 80%,18% 66%,0% 55%,15% 48%,5% 34%,21% 29%,16% 15%,38% 11%)';
+  function pine(x, z, s){
+    var t = anchor(W, x, 0, z);
+    box(t, 0, 0, 0, 14 * s, 124 * s, 14 * s, 'm-bark');
+    for (var k = 0; k < 4; k++){
+      var pl = face(190 * s, 132 * s,
+        'translate3d(0,' + (-152 * s) + 'px,0) rotateY(' + (k * Math.PI / 4) + 'rad)',
+        'm-pine', 's-front');
+      pl.style.clipPath = PINE;
+      t.appendChild(pl);
+    }
+  }
+  pine(-520, 190, 1.15);
+  pine(520, 70, 1.0);
+  pine(-500, -520, 1.05);
+  pine(500, -500, 0.95);
+  pine(250, 440, 0.85);
+  pine(-280, 470, 0.9);
+
+  /* ---------------- 석등 ---------------- */
+  function lantern(x, z){
+    box(W, x, 0, z, 46, 10, 46, 'm-stone', 't');
+    box(W, x, -10, z, 16, 54, 16, 'm-stone', 'tb');
+    box(W, x, -64, z, 34, 10, 34, 'm-stone', 't');
+    box(W, x, -74, z, 30, 30, 30, 'm-lantern', 't');
+    box(W, x, -104, z, 42, 12, 42, 'm-roof2', 't');
+    box(W, x, -116, z, 12, 14, 12, 'm-stone');
+  }
+  lantern(-120, 300); lantern(120, 300);
+  lantern(-120, -20); lantern(120, -20);
+
+  /* ---------------- 관목 ---------------- */
+  var BUSH = 'polygon(50% 0,72% 22%,94% 46%,86% 74%,100% 100%,0 100%,14% 74%,6% 46%,26% 22%)';
+  function bush(x, z, s){
+    var t = anchor(W, x, 0, z);
+    for (var k = 0; k < 3; k++){
+      var pl = face(96 * s, 70 * s,
+        'translate3d(0,' + (-30 * s) + 'px,0) rotateY(' + (k * Math.PI / 3) + 'rad)',
+        'm-pine', 's-front');
+      pl.style.clipPath = BUSH;
+      t.appendChild(pl);
+    }
+  }
+  bush(-330, 520, 1.0); bush(330, 520, 0.9);
+  bush(-560, -120, 1.1); bush(560, 300, 0.95);
+  bush(-250, -60, 0.8); bush(470, -350, 0.85);
+
+  /* ---------------- 연못 ---------------- */
+  (function pond(){
+    var X = 390, Z = -120;
+    W.appendChild(face(300, 220, 'translate3d(' + X + 'px,-2px,' + Z + 'px) rotateX(90deg)', 'm-water', 's-ground'));
+    box(W, X, 0, Z - 112, 330, 18, 28, 'm-stone', 'b');
+    box(W, X, 0, Z + 112, 330, 18, 28, 'm-stone', 'b');
+    box(W, X - 160, 0, Z, 28, 18, 220, 'm-stone', 'b');
+    box(W, X + 160, 0, Z, 28, 18, 220, 'm-stone', 'b');
+    for (var i = 0; i < 3; i++){
+      var pad = face(34, 26, 'translate3d(' + (X - 50 + i * 46) + 'px,-3px,' + (Z - 20 + i * 24) + 'px) rotateX(90deg)', 'm-pine', 's-ground');
+      pad.style.borderRadius = '50%';
+      W.appendChild(pad);
+    }
+  })();
+
+  /* ---------------- 디딤돌 ---------------- */
+  (function stones(){
+    for (var i = 0; i < 15; i++){
+      var z = 640 - i * 62;
+      var x = (i % 2 ? 11 : -11);
+      var st = face(44, 32,
+        'translate3d(' + x + 'px,-1.5px,' + z + 'px) rotateX(90deg) rotateZ(' + ((i * 37) % 13 - 6) + 'deg)',
+        'm-stone', 's-ground');
+      st.style.borderRadius = '44% 40% 46% 38%';
+      W.appendChild(st);
+    }
+  })();
+
+  /* =========================================================
+     투영 / 역투영
+     ========================================================= */
+  function project(wx, wy, wz){
+    var cy = -EYE - cam.bob;
+    var c1 = Math.cos(cam.yaw), s1 = Math.sin(cam.yaw);
+    var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    var dx = wx - cam.x, dy = wy - cy, dz = wz - cam.z;
+    var y1 = dy * cp - dz * sp;
+    var z1 = dy * sp + dz * cp;
+    var x2 = dx * c1 + z1 * s1;
+    var z2 = -dx * s1 + z1 * c1;
+    if (z2 > -18) return null;               // 눈 뒤
+    var k = D / (-z2);
+    return { x: x2 * k, y: y1 * k, k: k, z: z2 };
+  }
+
+  function groundAt(sx, sy){
+    var u = sx / D, v = sy / D;
+    var c1 = Math.cos(cam.yaw), s1 = Math.sin(cam.yaw);
+    var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    var x1 = u * c1 + s1;
+    var z1 = u * s1 - c1;
+    var y2 = v * cp + z1 * sp;
+    var z2 = -v * sp + z1 * cp;
+    if (y2 < 1e-4) return null;
+    var cy = -EYE - cam.bob;
+    var t = -cy / y2;
+    if (t > 4200) return null;
+    return { x: cam.x + t * x1, z: cam.z + t * z2 };
+  }
+
+  /* =========================================================
+     장소
+     ========================================================= */
+  var spots = [
+    { id: 'hall', name: '법당', x: 0, z: -290, y: -110, r: 215, hitR: 250,
+      hint: '문 앞에서 목탁을 두드려 보세요', action: 'moktak', label: '목탁' },
+    { id: 'bell', name: '종루', x: -430, z: -160, y: -180, r: 215, hitR: 230,
+      hint: '종을 울려 보세요', action: 'bell', label: '종' },
+    { id: 'gate', name: '일주문', x: 0, z: 700, y: -150, r: 250, hitR: 260,
+      hint: '절 마당의 첫 문', action: null },
+    { id: 'pond', name: '연못', x: 390, z: -120, y: -20, r: 205, hitR: 190,
+      hint: '물 위에 하늘이 내려앉았습니다', action: null }
+  ];
+
+  var near = null;
+
+  function dist2(s){ return Math.hypot(cam.x - s.x, cam.z - s.z); }
+
+  function findNear(){
+    var best = null, bd = 1e9;
+    for (var i = 0; i < spots.length; i++){
+      var s = spots[i], d = dist2(s);
+      if (d < s.r && d < bd){ bd = d; best = s; }
+    }
+    return best;
+  }
+
+  var lastPlace = null, lastAct = null;
+  function updateHUD(){
+    var s = findNear();
+    if (s !== lastPlace){
+      lastPlace = s;
+      if (s){
+        placeNameEl.textContent = s.name;
+        placeHintEl.textContent = s.hint;
+        placeEl.classList.add('on');
+        hideHintSoon();
+      } else {
+        placeEl.classList.remove('on');
+      }
+    }
+    var a = (s && s.action) ? s : null;
+    if (a !== lastAct){
+      lastAct = a;
+      if (a){
+        actEl.textContent = a.label;
+        actEl.classList.add('on');
+      } else {
+        actEl.classList.remove('on');
+      }
+    }
+  }
+
+  /* =========================================================
+     소리 (합성)
+     ========================================================= */
+  var AC = null, MASTER = null;
+  function audio(){
+    try{
+      if (!AC){
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        AC = new C();
+        MASTER = AC.createGain();
+        MASTER.gain.value = 0.5;
+        MASTER.connect(AC.destination);
+      }
+      if (AC.state === 'suspended') AC.resume();
+      return AC;
+    } catch(e){ return null; }
+  }
+  function unlockAudio(){
+    var ac = audio();
+    if (ac && ac.state === 'suspended'){ try{ ac.resume(); }catch(e){} }
+  }
+
+  function noiseBurst(ac, t, dur, freq, q, gain){
+    var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    var buf = ac.createBuffer(1, len, ac.sampleRate);
+    var ch = buf.getChannelData(0);
+    for (var i = 0; i < len; i++){
+      ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 5);
+    }
+    var src = ac.createBufferSource(); src.buffer = buf;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass';
+    bp.frequency.value = freq; bp.Q.value = q;
+    var g = ac.createGain(); g.gain.value = gain;
+    src.connect(bp); bp.connect(g); g.connect(MASTER);
+    src.start(t);
+  }
+
+  function moktakHit(ac, t){
+    noiseBurst(ac, t, 0.09, 1350, 2.6, 0.34);
+    var o = ac.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(470, t);
+    o.frequency.exponentialRampToValueAtTime(180, t + 0.12);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.30, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(MASTER);
+    o.start(t); o.stop(t + 0.2);
+  }
+
+  function playMoktak(){
+    var ac = audio(); if (!ac) return;
+    var t = ac.currentTime + 0.02;
+    for (var i = 0; i < 3; i++) moktakHit(ac, t + i * 0.33);
+    vib(8);
+  }
+
+  function playBell(){
+    var ac = audio(); if (!ac) return;
+    var t = ac.currentTime + 0.03;
+    var base = 92;
+    var parts = [[1, 0.30, 8.5], [2.02, 0.17, 6.0], [2.97, 0.11, 4.6],
+                 [4.16, 0.06, 3.2], [5.44, 0.035, 2.4], [0.5, 0.13, 7.0]];
+    for (var i = 0; i < parts.length; i++){
+      var o = ac.createOscillator(); o.type = 'sine';
+      o.frequency.value = base * parts[i][0];
+      o.detune.value = (i % 2 ? 4 : -3);
+      var g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(parts[i][1], t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + parts[i][2]);
+      o.connect(g); g.connect(MASTER);
+      o.start(t); o.stop(t + parts[i][2] + 0.1);
+    }
+    noiseBurst(ac, t, 0.05, 420, 1.2, 0.25);
+    vib([14, 60, 22]);
+  }
+
+  function vib(p){ try{ if (navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+  function interact(s){
+    if (!s || !s.action) return;
+    if (s.action === 'moktak') playMoktak();
+    else if (s.action === 'bell') playBell();
+    save();
+  }
+
+  /* =========================================================
+     이동
+     ========================================================= */
+  var walking = { target: null };
+  var keys = {};
+  var pad = { f: false, b: false, l: false, r: false };
+
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+  function blocked(x, z){
+    for (var i = 0; i < BLOCK.length; i++){
+      var r = BLOCK[i];
+      if (x > r.x0 - RADIUS && x < r.x1 + RADIUS && z > r.z0 - RADIUS && z < r.z1 + RADIUS) return true;
+    }
+    return false;
+  }
+
+  function walkable(x, z){
+    return x > BOUND.x0 && x < BOUND.x1 && z > BOUND.z0 && z < BOUND.z1 && !blocked(x, z);
+  }
+
+  function tryMove(nx, nz){
+    var x = cam.x, z = cam.z;
+    if (walkable(nx, z)) x = nx;
+    if (walkable(x, nz)) z = nz;
+    cam.x = clamp(x, BOUND.x0, BOUND.x1);
+    cam.z = clamp(z, BOUND.z0, BOUND.z1);
+  }
+
+  function resolveTarget(x, z){
+    x = clamp(x, BOUND.x0, BOUND.x1);
+    z = clamp(z, BOUND.z0, BOUND.z1);
+    var dx = x - cam.x, dz = z - cam.z;
+    var L = Math.hypot(dx, dz);
+    if (L < 1) return null;
+    var best = null;
+    for (var s = 36; s <= L; s += 24){
+      var px = cam.x + dx / L * s, pz = cam.z + dz / L * s;
+      if (!walkable(px, pz)) break;
+      best = { x: px, z: pz };
+    }
+    return best;
+  }
+
+  /* =========================================================
+     카메라 적용 / 프레임
+     ========================================================= */
+  var reduced = false;
+  try{ reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+
+  function applyCam(){
+    var y = -EYE - cam.bob;
+    worldEl.style.transform =
+      'translateZ(' + D + 'px) ' +
+      'rotateY(' + cam.yaw + 'rad) rotateX(' + cam.pitch + 'rad) rotateZ(' + cam.roll + 'rad) ' +
+      'translate3d(' + (-cam.x) + 'px,' + (-y) + 'px,' + (-cam.z) + 'px)';
+  }
+
+  var raf = 0, lastT = 0;
+
+  function kick(){
+    if (!raf){ lastT = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+
+  function frame(t){
+    var dt = (t - lastT) / 1000;
+    if (!(dt > 0) || dt > 0.08) dt = 0.016;
+    lastT = t;
+    step(dt);
+    applyCam();
+    updateHUD();
+    var busy = walking.target || movingNow || Math.abs(cam.bob) > 0.15 || dragging;
+    if (busy) raf = requestAnimationFrame(frame);
+    else { cam.bob = 0; cam.roll = 0; raf = 0; }
+  }
+
+  var movingNow = false;
+
+  function step(dt){
+    var fx = 0, fz = 0;
+    if (keys['w'] || keys['arrowup'] || pad.f) fz -= 1;
+    if (keys['s'] || keys['arrowdown'] || pad.b) fz += 1;
+    if (keys['a'] || keys['arrowleft'] || pad.l) fx -= 1;
+    if (keys['d'] || keys['arrowright'] || pad.r) fx += 1;
+
+    var mag = Math.hypot(fx, fz);
+    var moved = 0;
+
+    if (mag > 0){
+      fx /= mag; fz /= mag;
+      var c1 = Math.cos(cam.yaw), s1 = Math.sin(cam.yaw);
+      var dx = fx * c1 - fz * s1;
+      var dz = fx * s1 + fz * c1;
+      var ox = cam.x, oz = cam.z;
+      tryMove(cam.x + dx * SPEED * dt, cam.z + dz * SPEED * dt);
+      moved = Math.hypot(cam.x - ox, cam.z - oz);
+      walking.target = null;
+    } else if (walking.target){
+      var tx = walking.target.x - cam.x, tz = walking.target.z - cam.z;
+      var L = Math.hypot(tx, tz);
+      if (L < 4){ walking.target = null; }
+      else {
+        var st = Math.min(L, SPEED * dt);
+        var ox2 = cam.x, oz2 = cam.z;
+        tryMove(cam.x + tx / L * st, cam.z + tz / L * st);
+        moved = Math.hypot(cam.x - ox2, cam.z - oz2);
+        if (moved < 0.4) walking.target = null;
+      }
+    }
+
+    movingNow = moved > 0.02;
+    if (movingNow && !reduced){
+      cam.phase += dt * 7.2;
+      cam.bob = Math.sin(cam.phase) * 2.1;
+      cam.roll = Math.cos(cam.phase * 0.5) * 0.0055;
+    } else {
+      cam.bob *= 0.85;
+      cam.roll *= 0.85;
+      if (Math.abs(cam.bob) < 0.1) cam.bob = 0;
+    }
+  }
+
+  /* =========================================================
+     입력
+     ========================================================= */
+  var dragging = null;
+
+  stageEl.addEventListener('pointerdown', function(e){
+    if (e.target.closest && e.target.closest('button')) return;
+    unlockAudio();
+    dragging = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
+                 t: performance.now(), moved: 0 };
+    stageEl.classList.add('drag');
+    try{ stageEl.setPointerCapture(e.pointerId); }catch(err){}
+    kick();
+  });
+
+  stageEl.addEventListener('pointermove', function(e){
+    if (!dragging || e.pointerId !== dragging.id) return;
+    var dx = e.clientX - dragging.x, dy = e.clientY - dragging.y;
+    dragging.x = e.clientX; dragging.y = e.clientY;
+    dragging.moved += Math.abs(dx) + Math.abs(dy);
+    if (dragging.moved > 6){
+      cam.yaw -= dx * 0.0042;
+      cam.pitch = clamp(cam.pitch + dy * 0.0030, -0.62, 0.50);
+      wrapYaw();
+      walking.target = null;
+      kick();
+    }
+  });
+
+  function pointerEnd(e){
+    if (!dragging || e.pointerId !== dragging.id) return;
+    var dtm = performance.now() - dragging.t;
+    var far = dragging.moved < 10;
+    dragging = null;
+    stageEl.classList.remove('drag');
+    if (far && dtm < 700) tap(e.clientX, e.clientY);
+    else save();
+  }
+  stageEl.addEventListener('pointerup', pointerEnd);
+  stageEl.addEventListener('pointercancel', function(e){
+    if (dragging && e.pointerId === dragging.id){ dragging = null; stageEl.classList.remove('drag'); }
+  });
+
+  function wrapYaw(){
+    var p = Math.PI * 2;
+    cam.yaw = ((cam.yaw + Math.PI) % p + p) % p - Math.PI;
+  }
+
+  function tap(cx, cy){
+    var r = stageEl.getBoundingClientRect();
+    var sx = cx - (r.left + r.width / 2);
+    var sy = cy - (r.top + r.height / 2);
+
+    // 가까운 건물을 눌렀는가
+    var hit = null;
+    var cap = Math.min(r.width, r.height) * 0.22;
+    for (var i = 0; i < spots.length; i++){
+      var s = spots[i];
+      if (!s.action) continue;
+      if (dist2(s) > s.r * 1.25) continue;
+      var p = project(s.x, s.y, s.z);
+      if (!p) continue;
+      if (Math.hypot(p.x - sx, p.y - sy) < Math.min(s.hitR * p.k, cap)){ hit = s; break; }
+    }
+    if (hit){ interact(hit); return; }
+
+    var g = groundAt(sx, sy);
+    if (g){
+      var t = resolveTarget(g.x, g.z);
+      if (t){ walking.target = t; kick(); }
+    }
+    save();
+    hideHintSoon();
+  }
+
+  /* =========================================================
+     저장
+     ========================================================= */
+  var KEY = 'sansa.yard.v1';
+
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify({
+        x: Math.round(cam.x), z: Math.round(cam.z),
+        yaw: +cam.yaw.toFixed(3), pitch: +cam.pitch.toFixed(3)
+      }));
+    }catch(e){}
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (!s) return;
+      if (isFinite(s.x) && isFinite(s.z)){
+        var x = clamp(+s.x, BOUND.x0, BOUND.x1);
+        var z = clamp(+s.z, BOUND.z0, BOUND.z1);
+        if (!blocked(x, z)){ cam.x = x; cam.z = z; }
+      }
+      if (isFinite(s.yaw)) cam.yaw = +s.yaw;
+      if (isFinite(s.pitch)) cam.pitch = clamp(+s.pitch, -0.62, 0.50);
+    }catch(e){}
+  }
+
+  /* =========================================================
+     버튼 / 키
+     ========================================================= */
+  actEl.addEventListener('click', function(e){
+    e.preventDefault();
+    unlockAudio();
+    var s = findNear();
+    if (s && s.action) interact(s);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#pad button'), function(b){
+    var dir = b.getAttribute('data-dir');
+    function on(e){ e.preventDefault(); pad[dir] = true; walking.target = null; unlockAudio(); kick(); }
+    function off(e){ if (e) e.preventDefault(); pad[dir] = false; }
+    b.addEventListener('pointerdown', on);
+    b.addEventListener('pointerup', off);
+    b.addEventListener('pointerleave', off);
+    b.addEventListener('pointercancel', off);
+  });
+
+  window.addEventListener('keydown', function(e){
+    var k = (e.key || '').toLowerCase();
+    if (k === 'w' || k === 'a' || k === 's' || k === 'd' || k.indexOf('arrow') === 0){
+      keys[k] = true;
+      walking.target = null;
+      if (k.indexOf('arrow') === 0) e.preventDefault();
+      kick();
+    }
+  });
+  window.addEventListener('keyup', function(e){
+    var k = (e.key || '').toLowerCase();
+    if (keys[k] !== undefined) keys[k] = false;
+  });
+
+  /* =========================================================
+     화면 크기 / 시작
+     ========================================================= */
+  function measure(){
+    var p = parseFloat(getComputedStyle(stageEl).perspective);
+    if (isFinite(p) && p > 100) D = p;
+  }
+  window.addEventListener('resize', function(){ measure(); kick(); });
+  window.addEventListener('orientationchange', function(){ setTimeout(function(){ measure(); kick(); }, 250); });
+
+  var hintTimer = 0;
+  function hideHintSoon(){
+    if (!hintTimer) return;
+    clearTimeout(hintTimer); hintTimer = 0;
+    hintEl.classList.remove('on');
+  }
+
+  measure();
+  load();
+  applyCam();
+  updateHUD();
+
+  setTimeout(function(){
+    hintEl.classList.add('on');
+    hintTimer = setTimeout(function(){ hintEl.classList.remove('on'); hintTimer = 0; }, 4600);
+  }, 420);
+
+  // 첫 화면에 한 번 자리 잡기
+  requestAnimationFrame(function(){ applyCam(); updateHUD(); });
+  setInterval(function(){ if (!raf) updateHUD(); }, 700);
+})();
+</script>
+</body>
+</html>
